@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Token desain Takar. Sumber: DESIGN.md bagian 2–4. Jangan menambah warna di luar daftar ini. */
+@theme {
+  --color-krem: #F3F1E4;
+  --color-krem-tua: #F1EEE0;
+  --color-baris: #FAF9F2;
+  --color-hijau: #0E5A33;
+  --color-hijau-tua: #0A3D24;
+  --color-hijau-motif: #2E7A4E;
+  --color-hijau-garis: #3D8460;
+  --color-hijau-muda: #DCEBDD;
+  --color-hijau-pudar: #BFD8C4;
+  --color-mint: #D6E7DA;
+  --color-mustard: #D9A441;
+  --color-mustard-muda: #E3B65F;
+  --color-salmon: #FBDCD3;
+  --color-merah: #A3271D;
+  --color-merah-terang: #D4473A;
+  --color-tinta: #18231C;
+  --color-tinta-2: #3E4A42;
+  --color-abu: #5E6A61;
+  --color-garis: #C9D3C6;
+  --color-garis-muda: #ECEADF;
+  --color-nonaktif: #8E9A92;
+
+  --radius-thumb: 16px;
+  --radius-baris: 20px;
+  --radius-kartu: 26px;
+  --radius-panel: 32px;
+}
+
+@theme inline {
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-mustard);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
