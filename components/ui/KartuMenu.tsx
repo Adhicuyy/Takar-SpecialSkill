@@ -1,11 +1,11 @@
 import { Plus } from "lucide-react";
 import { MenuArt } from "@/components/ilustrasi/MenuArt";
-import type { MenuContoh } from "@/lib/data-contoh";
+import type { Produk } from "@/components/ui/FormMenu";
 import { rupiah } from "@/lib/format";
 import { stokSedikit } from "@/lib/hitung";
 
 export type KartuMenuProps = {
-  menu: MenuContoh;
+  menu: Pick<Produk, "nama" | "harga" | "stok" | "ilustrasi">;
   jumlah?: number;
   onTambah?: () => void;
 };

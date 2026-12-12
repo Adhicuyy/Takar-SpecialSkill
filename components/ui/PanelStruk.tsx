@@ -12,6 +12,7 @@ import {
 export type JenisPesanan = "Makan di sini" | "Bawa pulang";
 
 export type ItemPesanan = {
+  id: string;
   nama: string;
   harga: number;
   hpp: number | null;
@@ -29,14 +30,16 @@ export type PanelStrukProps = {
   namaPembeli: string;
   onUbahNamaPembeli: (nama: string) => void;
   items: ItemPesanan[];
-  onUbahJumlah: (namaMenu: string, jumlahBaru: number) => void;
+  onUbahJumlah: (idMenu: string, jumlahBaru: number) => void;
   modeUang: ModeUang;
   uangDipilih: number | null;
   nominalLain: string;
   onPilihChipUang: (pilihan: "pas" | number) => void;
   onUbahNominalLain: (nilai: string) => void;
   pesanTersimpan: string | null;
-  onSimpanTransaksi: () => void;
+  pesanError?: string | null;
+  sedangMenyimpan?: boolean;
+  onSimpanTransaksi: (uangDiterima: number) => void;
 };
 
 const OPSI_JENIS: JenisPesanan[] = ["Makan di sini", "Bawa pulang"];
@@ -56,6 +59,8 @@ export function PanelStruk({
   onPilihChipUang,
   onUbahNominalLain,
   pesanTersimpan,
+  pesanError = null,
+  sedangMenyimpan = false,
   onSimpanTransaksi,
 }: PanelStrukProps) {
   const nomorTigaDigit = String(nomorTransaksi).padStart(3, "0");
@@ -80,7 +85,10 @@ export function PanelStruk({
   const uangKurang =
     uangDiterima !== null && total > 0 && hasilKembalian === null;
   const bisaSimpan =
-    items.length > 0 && uangDiterima !== null && !uangKurang;
+    !sedangMenyimpan &&
+    items.length > 0 &&
+    uangDiterima !== null &&
+    !uangKurang;
 
   return (
     <aside
@@ -147,7 +155,7 @@ export function PanelStruk({
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.nama} className="flex gap-3 rounded-[18px] bg-baris p-2">
+            <div key={item.id} className="flex gap-3 rounded-[18px] bg-baris p-2">
               <div className="grid size-[72px] shrink-0 place-items-center rounded-thumb bg-krem-tua">
                 <MenuArt jenis={item.ilustrasi} className="size-[60px]" />
               </div>
@@ -165,7 +173,7 @@ export function PanelStruk({
                   <div className="flex items-center gap-1 rounded-full border border-[#D6DDD2] bg-white p-0.5">
                     <button
                       type="button"
-                      onClick={() => onUbahJumlah(item.nama, item.jumlah - 1)}
+                      onClick={() => onUbahJumlah(item.id, item.jumlah - 1)}
                       aria-label={`Kurangi ${item.nama}`}
                       className="grid size-11 place-items-center rounded-full transition-colors duration-150 hover:bg-krem"
                     >
@@ -177,7 +185,7 @@ export function PanelStruk({
                     <button
                       type="button"
                       disabled={item.jumlah >= item.stok}
-                      onClick={() => onUbahJumlah(item.nama, item.jumlah + 1)}
+                      onClick={() => onUbahJumlah(item.id, item.jumlah + 1)}
                       aria-label={`Tambah ${item.nama}`}
                       className="grid size-11 place-items-center rounded-full transition-colors duration-150 hover:bg-krem disabled:text-nonaktif"
                     >
@@ -264,9 +272,28 @@ export function PanelStruk({
         </div>
       </div>
 
-      <TombolBesar disabled={!bisaSimpan} onClick={onSimpanTransaksi}>
-        Simpan transaksi{" "}
-        {total > 0 && <span className="tabular-nums">{rupiah(total)}</span>}
+      {pesanError && (
+        <p role="alert" className="text-sm text-merah">
+          {pesanError}
+        </p>
+      )}
+
+      <TombolBesar
+        disabled={!bisaSimpan}
+        onClick={() => {
+          if (uangDiterima !== null) {
+            onSimpanTransaksi(uangDiterima);
+          }
+        }}
+      >
+        {sedangMenyimpan ? (
+          "Menyimpan"
+        ) : (
+          <>
+            Simpan transaksi{" "}
+            {total > 0 && <span className="tabular-nums">{rupiah(total)}</span>}
+          </>
+        )}
       </TombolBesar>
     </aside>
   );

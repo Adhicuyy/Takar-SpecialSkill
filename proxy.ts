@@ -1,7 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Menyegarkan sesi Supabase di setiap permintaan halaman (Next.js 16 Proxy). */
+function salinCookie(sumber: NextResponse, tujuan: NextResponse) {
+  sumber.cookies.getAll().forEach((cookie) => {
+    tujuan.cookies.set(cookie.name, cookie.value, cookie);
+  });
+}
+
+/**
+ * Memeriksa sesi Supabase pada setiap permintaan (Next.js 16 Proxy).
+ * Halaman selain /masuk hanya dapat dibuka setelah login (PRD.md C2.3).
+ */
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -26,8 +35,27 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  // Menyegarkan sesi auth; pengalihan ke /masuk ditambahkan saat halaman /masuk dibuat (C2.3).
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+
+  if (!user && pathname !== "/masuk") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/masuk";
+    const redirectResponse = NextResponse.redirect(url);
+    salinCookie(supabaseResponse, redirectResponse);
+    return redirectResponse;
+  }
+
+  if (user && pathname === "/masuk") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/kasir";
+    const redirectResponse = NextResponse.redirect(url);
+    salinCookie(supabaseResponse, redirectResponse);
+    return redirectResponse;
+  }
 
   return supabaseResponse;
 }
