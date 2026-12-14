@@ -17,6 +17,7 @@ type ItemNavigasi = {
 const MENU_NAVIGASI: ItemNavigasi[] = [
   { href: "/kasir", label: "Kasir" },
   { href: "/produk", label: "Produk" },
+  { href: "/laporan", label: "Laporan" },
 ];
 
 function inisialNama(nama: string): string {
@@ -72,7 +73,8 @@ export function Header({ email }: HeaderProps) {
         className="flex gap-1 rounded-full bg-white p-[5px]"
       >
         {MENU_NAVIGASI.map((item) => {
-          const aktif = pathname === item.href;
+          const aktif =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
