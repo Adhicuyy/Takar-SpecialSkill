@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import type { Produk } from "@/components/ui/FormMenu";
+import type { Produk } from "@/lib/produk";
 import { Header } from "@/components/ui/Header";
 import { createClient } from "@/lib/supabase/server";
 import { KasirClient } from "./KasirClient";

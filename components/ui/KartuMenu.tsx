@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { MenuArt } from "@/components/ilustrasi/MenuArt";
-import type { Produk } from "@/components/ui/FormMenu";
+import type { Produk } from "@/lib/produk";
 import { rupiah } from "@/lib/format";
 import { stokSedikit } from "@/lib/hitung";
 

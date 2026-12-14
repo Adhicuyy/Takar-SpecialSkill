@@ -1,39 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { KategoriArt } from "@/components/ilustrasi/KategoriArt";
-import {
-  DAFTAR_ILUSTRASI,
-  MenuArt,
-  type JenisMenu,
-} from "@/components/ilustrasi/MenuArt";
-import {
-  FormMenu,
-  type NilaiFormMenu,
-  type Produk,
-} from "@/components/ui/FormMenu";
+import { MenuArt } from "@/components/ilustrasi/MenuArt";
 import { TombolSedang } from "@/components/ui/TombolSedang";
 import { MENU } from "@/lib/data-contoh";
 import { rupiah } from "@/lib/format";
 import { marginPersen, marginRendah, stokSedikit } from "@/lib/hitung";
+import { jenisMenuAman, type Produk } from "@/lib/produk";
 import { createClient } from "@/lib/supabase/client";
-
-type StateForm =
-  | { mode: "tambah" }
-  | { mode: "ubah"; menu: Produk }
-  | null;
-
-const DAFTAR_JENIS_VALID = new Set<string>(
-  DAFTAR_ILUSTRASI.map((item) => item.jenis)
-);
-
-function jenisMenuAman(ilustrasi: string): JenisMenu {
-  return DAFTAR_JENIS_VALID.has(ilustrasi)
-    ? (ilustrasi as JenisMenu)
-    : "kopi-susu";
-}
 
 export type ProdukClientProps = {
   menuAwal: Produk[];
@@ -43,7 +21,6 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
   const router = useRouter();
   const [menu, setMenu] = useState<Produk[]>(menuAwal);
   const [kategoriAktif, setKategoriAktif] = useState("Semua");
-  const [formTerbuka, setFormTerbuka] = useState<StateForm>(null);
   const [sedangIsiContoh, setSedangIsiContoh] = useState(false);
   const [idKonfirmasiHapus, setIdKonfirmasiHapus] = useState<string | null>(
     null
@@ -69,6 +46,11 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
     if (kategoriDipakai === "Semua") return menu;
     return menu.filter((item) => item.kategori === kategoriDipakai);
   }, [menu, kategoriDipakai]);
+
+  const menuTanpaHpp = useMemo(
+    () => menu.filter((item) => item.hpp === null),
+    [menu]
+  );
 
   async function handleIsiContoh() {
     setPesanError(null);
@@ -102,74 +84,21 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
     }
   }
 
-  async function handleSimpanForm(nilai: NilaiFormMenu): Promise<string | null> {
-    const supabase = createClient();
-
-    if (formTerbuka?.mode === "ubah") {
-      const { data, error } = await supabase
-        .from("products")
-        .update(nilai)
-        .eq("id", formTerbuka.menu.id)
-        .select("id, nama, kategori, harga, hpp, stok, ilustrasi, dibuat_pada")
-        .single();
-
-      if (error || !data) {
-        return "Gagal menyimpan perubahan menu. Coba lagi.";
-      }
-
-      const menuDiperbarui = data as Produk;
-      setMenu((sebelumnya) =>
-        sebelumnya.map((item) =>
-          item.id === menuDiperbarui.id ? menuDiperbarui : item
-        )
-      );
-      setFormTerbuka(null);
-      router.refresh();
-      return null;
-    }
-
-    const { data, error } = await supabase
-      .from("products")
-      .insert(nilai)
-      .select("id, nama, kategori, harga, hpp, stok, ilustrasi, dibuat_pada")
-      .single();
-
-    if (error || !data) {
-      return "Gagal menambah menu. Coba lagi.";
-    }
-
-    const menuBaru = data as Produk;
-    setMenu((sebelumnya) => [...sebelumnya, menuBaru]);
-    setFormTerbuka(null);
-    router.refresh();
-    return null;
-  }
-
-  async function handleHapusMenu(id: string): Promise<string | null> {
-    setPesanError(null);
-    const supabase = createClient();
-    const { error } = await supabase.from("products").delete().eq("id", id);
-
-    if (error) {
-      return "Gagal menghapus menu. Coba lagi.";
-    }
-
-    setMenu((sebelumnya) => sebelumnya.filter((item) => item.id !== id));
-    setIdKonfirmasiHapus((saatIni) => (saatIni === id ? null : saatIni));
-    setFormTerbuka((saatIni) =>
-      saatIni?.mode === "ubah" && saatIni.menu.id === id ? null : saatIni
-    );
-    router.refresh();
-    return null;
-  }
-
   async function handleHapusBaris(id: string) {
+    setPesanError(null);
     setIdSedangHapus(id);
     try {
-      const errorHapus = await handleHapusMenu(id);
-      if (errorHapus) {
-        setPesanError(errorHapus);
+      const supabase = createClient();
+      const { error } = await supabase.from("products").delete().eq("id", id);
+
+      if (error) {
+        setPesanError("Gagal menghapus menu. Coba lagi.");
+        return;
       }
+
+      setMenu((sebelumnya) => sebelumnya.filter((item) => item.id !== id));
+      setIdKonfirmasiHapus((saatIni) => (saatIni === id ? null : saatIni));
+      router.refresh();
     } finally {
       setIdSedangHapus(null);
     }
@@ -187,10 +116,8 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
           </span>
         </div>
 
-        {!formTerbuka && menu.length > 0 && (
-          <TombolSedang onClick={() => setFormTerbuka({ mode: "tambah" })}>
-            Tambah menu
-          </TombolSedang>
+        {menu.length > 0 && (
+          <TombolSedang href="/produk/tambah">Tambah menu</TombolSedang>
         )}
       </div>
 
@@ -200,18 +127,7 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
         </p>
       )}
 
-      {formTerbuka && (
-        <FormMenu
-          key={formTerbuka.mode === "ubah" ? formTerbuka.menu.id : "tambah"}
-          menuAwal={formTerbuka.mode === "ubah" ? formTerbuka.menu : null}
-          kategoriTersedia={kategoriUnik}
-          onSimpan={handleSimpanForm}
-          onHapus={formTerbuka.mode === "ubah" ? handleHapusMenu : undefined}
-          onBatal={() => setFormTerbuka(null)}
-        />
-      )}
-
-      {menu.length === 0 && !formTerbuka && (
+      {menu.length === 0 && (
         <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-panel bg-white p-7">
           <KategoriArt
             jenis="semua"
@@ -236,15 +152,28 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
               </span>
               {sedangIsiContoh ? "Menyimpan..." : "Isi dengan menu contoh"}
             </button>
-            <TombolSedang onClick={() => setFormTerbuka({ mode: "tambah" })}>
-              Tambah menu
-            </TombolSedang>
+            <TombolSedang href="/produk/tambah">Tambah menu</TombolSedang>
           </div>
         </div>
       )}
 
       {menu.length > 0 && (
         <>
+          {menuTanpaHpp.length > 0 && (
+            <div className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-kartu bg-mustard px-6 py-5 text-tinta">
+              <p className="relative text-base font-semibold">
+                {menuTanpaHpp.length} menu belum punya HPP. Hitung dulu supaya
+                labanya bisa dilihat di Laporan.
+              </p>
+              <Link
+                href={`/produk/${menuTanpaHpp[0].id}/hpp`}
+                className="relative inline-flex min-h-12 items-center rounded-full bg-tinta px-[22px] text-[15px] font-bold text-white transition-colors duration-150"
+              >
+                Hitung HPP
+              </Link>
+            </div>
+          )}
+
           <div
             role="group"
             aria-label="Filter kategori"
@@ -372,21 +301,21 @@ export function ProdukClient({ menuAwal }: ProdukClientProps) {
                             </>
                           ) : (
                             <>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setIdKonfirmasiHapus(null);
-                                  setFormTerbuka({ mode: "ubah", menu: item });
-                                }}
-                                className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-hijau px-[18px] text-[15px] font-semibold text-hijau transition-colors duration-150 hover:bg-krem"
+                              <Link
+                                href={`/produk/${item.id}/hpp`}
+                                className={
+                                  item.hpp === null
+                                    ? "inline-flex min-h-11 items-center rounded-full bg-mustard px-[18px] text-[15px] font-bold whitespace-nowrap text-tinta transition-colors duration-150 hover:bg-mustard-muda"
+                                    : "inline-flex min-h-11 items-center rounded-full border-[1.5px] border-hijau px-[18px] text-[15px] font-semibold whitespace-nowrap text-hijau transition-colors duration-150 hover:bg-krem"
+                                }
                               >
-                                Ubah
-                              </button>
+                                {item.hpp === null ? "Hitung HPP" : "Ubah HPP"}
+                              </Link>
                               <button
                                 type="button"
                                 onClick={() => setIdKonfirmasiHapus(item.id)}
                                 aria-label={`Hapus ${item.nama}`}
-                                className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-merah px-[18px] text-[15px] font-semibold text-merah transition-colors duration-150 hover:bg-salmon"
+                                className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-merah px-[18px] text-[15px] font-semibold whitespace-nowrap text-merah transition-colors duration-150 hover:bg-salmon"
                               >
                                 Hapus
                               </button>

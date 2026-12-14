@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KategoriArt } from "@/components/ilustrasi/KategoriArt";
-import { DAFTAR_ILUSTRASI, type JenisMenu } from "@/components/ilustrasi/MenuArt";
-import type { Produk } from "@/components/ui/FormMenu";
 import { KartuKategori, type StatusKategori } from "@/components/ui/KartuKategori";
 import { KartuMenu } from "@/components/ui/KartuMenu";
 import {
@@ -15,6 +13,7 @@ import {
   type ModeUang,
 } from "@/components/ui/PanelStruk";
 import { stokSedikit } from "@/lib/hitung";
+import { jenisMenuAman, type Produk } from "@/lib/produk";
 import { createClient } from "@/lib/supabase/client";
 
 type InfoKategori = {
@@ -22,16 +21,6 @@ type InfoKategori = {
   jumlahMenu: number;
   status: StatusKategori;
 };
-
-const DAFTAR_JENIS_VALID = new Set<string>(
-  DAFTAR_ILUSTRASI.map((item) => item.jenis)
-);
-
-function jenisMenuAman(ilustrasi: string): JenisMenu {
-  return DAFTAR_JENIS_VALID.has(ilustrasi)
-    ? (ilustrasi as JenisMenu)
-    : "kopi-susu";
-}
 
 function susunDaftarKategori(daftarMenu: Produk[]): InfoKategori[] {
   const perKategori = new Map<string, Produk[]>();

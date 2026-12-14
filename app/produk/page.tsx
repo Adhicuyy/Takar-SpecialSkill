@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import type { Produk } from "@/components/ui/FormMenu";
 import { Header } from "@/components/ui/Header";
+import type { Produk } from "@/lib/produk";
 import { createClient } from "@/lib/supabase/server";
 import { ProdukClient } from "./ProdukClient";
 
