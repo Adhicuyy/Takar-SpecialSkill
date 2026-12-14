@@ -262,8 +262,8 @@ export function LaporanClient({
             <span className="text-sm text-abu">WIB</span>
           </div>
 
-          <div className="overflow-x-auto pt-2">
-            <div className="flex h-[250px] min-w-[460px] items-end gap-3">
+          <div className="overflow-x-auto">
+            <div className="flex min-w-[500px] items-end gap-3 px-2 pt-2 pb-1">
               {grafikTujuhHari.batang.map((hari) => {
                 const tinggiPx =
                   grafikTujuhHari.maksimum > 0
@@ -277,24 +277,26 @@ export function LaporanClient({
                 return (
                   <div
                     key={hari.kunci}
-                    className="flex flex-1 flex-col items-center justify-end gap-2"
+                    className="flex flex-1 flex-col items-center gap-2"
                   >
-                    {hari.adalahHariIni ? (
-                      <span className="rounded-full bg-mustard px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap text-tinta tabular-nums">
-                        {rupiah(hari.omzet)}
-                      </span>
-                    ) : (
-                      <span className="text-[13px] font-bold whitespace-nowrap text-abu tabular-nums">
-                        {rupiah(hari.omzet)}
-                      </span>
-                    )}
+                    <div className="flex h-[250px] w-full flex-col items-center justify-end gap-2">
+                      {hari.adalahHariIni ? (
+                        <span className="rounded-full bg-mustard px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap text-tinta tabular-nums">
+                          {rupiah(hari.omzet)}
+                        </span>
+                      ) : (
+                        <span className="text-[13px] font-bold whitespace-nowrap text-abu tabular-nums">
+                          {rupiah(hari.omzet)}
+                        </span>
+                      )}
 
-                    <div
-                      style={{ height: `${tinggiTampil}px` }}
-                      className={`w-full max-w-[52px] rounded-2xl transition-colors duration-150 ${
-                        hari.adalahHariIni ? "bg-hijau" : "bg-hijau-pudar"
-                      }`}
-                    />
+                      <div
+                        style={{ height: `${tinggiTampil}px` }}
+                        className={`w-full max-w-[52px] rounded-2xl transition-colors duration-150 ${
+                          hari.adalahHariIni ? "bg-hijau" : "bg-hijau-pudar"
+                        }`}
+                      />
+                    </div>
 
                     <span
                       className={`text-sm whitespace-nowrap ${
